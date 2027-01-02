@@ -24,10 +24,22 @@ class DiffTests(unittest.TestCase):
     def test_duplicate_and_invalid(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "data.json"
-            for value in ['{"a":1,"a":2}', 'NaN']:
+            for value in ['{"a":1,"a":2}', 'NaN', '1e999', 'Infinity']:
                 p.write_text(value, encoding="utf8")
                 with self.assertRaises(ValueError):
                     load_json(p)
+
+    def test_add_and_remove_keys(self):
+        self.assertEqual(diff({"a": 1}, {"b": 2}), [
+            {"op": "remove", "path": "/a"},
+            {"op": "add", "path": "/b", "value": 2},
+        ])
+
+    def test_root_replace(self):
+        self.assertEqual(diff([], {}), [{"op": "replace", "path": "", "value": {}}])
+
+    def test_array_append(self):
+        self.assertEqual(diff([1], [1, 2]), [{"op": "add", "path": "/1", "value": 2}])
 
     def test_cli(self):
         with tempfile.TemporaryDirectory() as d:

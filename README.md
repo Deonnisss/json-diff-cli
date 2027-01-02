@@ -16,6 +16,15 @@ Paths use JSON Pointer escaping. Array comparisons are positional. Output is a
 human-readable change report and is not guaranteed to be an executable JSON Patch.
 Duplicate object keys and non-finite numeric literals are rejected.
 
+## Install locally
+
+```bash
+python -m pip install .
+json-diff-cli examples/before.json examples/after.json
+```
+
+The command exits with status 1 when differences are found.
+
 ## Contributing
 
 Run the tests and include a minimal example when reporting a bug. Contributions

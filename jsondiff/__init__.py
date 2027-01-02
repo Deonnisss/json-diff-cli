@@ -1,5 +1,6 @@
 """Compare JSON documents using JSON Pointer paths."""
 import json
+import math
 
 __version__ = "0.1.0"
 
@@ -16,8 +17,14 @@ def load_json(path):
     def invalid(value):
         raise ValueError(f"Invalid JSON number: {value}")
 
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            raise ValueError(f"Number outside supported range: {value}")
+        return number
+
     with open(path, encoding="utf-8-sig") as stream:
-        return json.load(stream, object_pairs_hook=pairs, parse_constant=invalid)
+        return json.load(stream, object_pairs_hook=pairs, parse_constant=invalid, parse_float=finite_float)
 
 
 def escape(part):
